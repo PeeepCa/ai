@@ -1,0 +1,201 @@
+"""
+Training script for the neural model
+"""
+import os
+import argparse
+import torch
+import torch.nn as nn
+import torch.optim as optim
+from torch.utils.data import DataLoader
+from tqdm import tqdm
+
+from model import TransformerModel
+from dataset import build_vocab_from_conversations, create_dataset, get_data_statistics
+from nemotron_dataset import (
+    build_vocab_from_nemotron,
+    create_nemotron_dataset,
+    get_nemotron_statistics
+)
+from config import ModelConfig, TrainingConfig
+from utils import (
+    setup_logging,
+    save_checkpoint,
+    save_vocab,
+    get_device,
+    count_parameters,
+    format_number,
+    AverageMeter
+)
+
+
+def train_epoch(
+    model: nn.Module,
+    dataloader: DataLoader,
+    optimizer: optim.Optimizer,
+    criterion: nn.Module,
+    device: torch.device,
+    epoch: int
+) -> float:
+    """Train for one epoch"""
+    model.train()
+    loss_meter = AverageMeter()
+    
+    pbar = tqdm(dataloader, desc=f"Epoch {epoch}")
+    
+    for batch in pbar:
+        input_ids = batch["input_ids"].to(device)
+        target_ids = batch["target_ids"].to(device)
+        
+        # Forward pass
+        logits, _ = model(input_ids)
+        
+        # Reshape for loss computation
+        # logits: [batch_size, seq_len, vocab_size]
+        # target_ids: [batch_size, seq_len]
+        logits = logits.view(-1, logits.size(-1))
+        target_ids = target_ids.view(-1)
+        
+        # Compute loss
+        loss = criterion(logits, target_ids)
+        
+        # Backward pass
+        optimizer.zero_grad()
+        loss.backward()
+        
+        # Gradient clipping
+        torch.nn.utils.clip_grad_norm_(model.parameters(), max_norm=1.0)
+        
+        optimizer.step()
+        
+        # Update metrics
+        loss_meter.update(loss.item(), input_ids.size(0))
+        pbar.set_postfix({"loss": f"{loss_meter.avg:.4f}"})
+    
+    return loss_meter.avg
+
+
+def main():
+    parser = argparse.ArgumentParser(description="Train neuro-symbolic chat model")
+    parser.add_argument("--epochs", type=int, default=10, help="Number of training epochs")
+    parser.add_argument("--batch-size", type=int, default=16, help="Batch size")
+    parser.add_argument("--lr", type=float, default=0.0001, help="Learning rate")
+    parser.add_argument("--test-mode", action="store_true", help="Run in test mode (1 epoch)")
+    parser.add_argument("--dataset", type=str, default="sample", choices=["sample", "nemotron"],
+                        help="Dataset to use: 'sample' for built-in samples, 'nemotron' for Nvidia Nemotron dataset")
+    parser.add_argument("--nemotron-splits", type=str, nargs="+", default=["code", "math"],
+                        help="Nemotron dataset splits to use (e.g., code math)")
+    parser.add_argument("--max-samples", type=int, default=None,
+                        help="Maximum number of samples to use (useful for testing with Nemotron)")
+    parser.add_argument("--max-length", type=int, default=128,
+                        help="Maximum sequence length")
+    args = parser.parse_args()
+    
+    # Setup
+    logger = setup_logging()
+    device = get_device()
+    logger.info(f"Using device: {device}")
+    
+    # Create directories
+    os.makedirs("checkpoints", exist_ok=True)
+    os.makedirs("data", exist_ok=True)
+    
+    # Build vocabulary and create dataset based on selected dataset type
+    if args.dataset == "nemotron":
+        logger.info(f"Using Nemotron dataset with splits: {args.nemotron_splits}")
+        logger.info("Building vocabulary from Nemotron dataset...")
+        vocab = build_vocab_from_nemotron(
+            splits=args.nemotron_splits,
+            max_size=10000,
+            sample_size=5000  # Sample for faster vocab building
+        )
+        vocab_path = "data/vocab_nemotron.json"
+        save_vocab(vocab, vocab_path)
+        logger.info(f"Vocabulary size: {len(vocab)}")
+        
+        # Create dataset
+        logger.info("Creating Nemotron dataset...")
+        dataset = create_nemotron_dataset(
+            vocab=vocab,
+            splits=args.nemotron_splits,
+            max_length=args.max_length,
+            max_samples=args.max_samples
+        )
+        stats = get_nemotron_statistics(args.nemotron_splits)
+        logger.info(f"Nemotron dataset statistics: {stats}")
+    else:
+        logger.info("Using sample conversation dataset")
+        logger.info("Building vocabulary...")
+        vocab = build_vocab_from_conversations()
+        vocab_path = "data/vocab.json"
+        save_vocab(vocab, vocab_path)
+        logger.info(f"Vocabulary size: {len(vocab)}")
+        
+        # Create dataset
+        logger.info("Creating dataset...")
+        dataset = create_dataset(vocab, max_length=args.max_length)
+        stats = get_data_statistics(dataset)
+        logger.info(f"Dataset statistics: {stats}")
+    
+    # Create dataloader
+    dataloader = DataLoader(
+        dataset,
+        batch_size=args.batch_size,
+        shuffle=True,
+        num_workers=0  # Use 0 for Windows compatibility
+    )
+    
+    # Create model
+    logger.info("Creating model...")
+    model_config = ModelConfig(vocab_size=len(vocab))
+    model = TransformerModel(model_config).to(device)
+    
+    num_params = count_parameters(model)
+    logger.info(f"Model parameters: {format_number(num_params)}")
+    
+    # Setup training
+    criterion = nn.CrossEntropyLoss(ignore_index=vocab["<PAD>"])
+    optimizer = optim.Adam(model.parameters(), lr=args.lr)
+    
+    # Training loop
+    num_epochs = 1 if args.test_mode else args.epochs
+    logger.info(f"Starting training for {num_epochs} epochs...")
+    
+    best_loss = float('inf')
+    
+    for epoch in range(1, num_epochs + 1):
+        avg_loss = train_epoch(model, dataloader, optimizer, criterion, device, epoch)
+        
+        logger.info(f"Epoch {epoch}/{num_epochs} - Loss: {avg_loss:.4f}")
+        
+        # Save checkpoint
+        if avg_loss < best_loss:
+            best_loss = avg_loss
+            checkpoint_path = "checkpoints/best_model.pt"
+            save_checkpoint(
+                model=model,
+                optimizer=optimizer,
+                epoch=epoch,
+                loss=avg_loss,
+                path=checkpoint_path,
+                metadata={"vocab_size": len(vocab)}
+            )
+            logger.info(f"Saved best model with loss: {avg_loss:.4f}")
+    
+    # Save final model
+    final_path = "checkpoints/final_model.pt"
+    save_checkpoint(
+        model=model,
+        optimizer=optimizer,
+        epoch=num_epochs,
+        loss=avg_loss,
+        path=final_path,
+        metadata={"vocab_size": len(vocab)}
+    )
+    
+    logger.info("Training completed!")
+    logger.info(f"Best loss: {best_loss:.4f}")
+    logger.info(f"Model saved to: {final_path}")
+
+
+if __name__ == "__main__":
+    main()

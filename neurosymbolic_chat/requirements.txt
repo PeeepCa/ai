@@ -1,0 +1,16 @@
+# Core dependencies
+torch>=2.0.0
+numpy>=1.24.0
+
+# Dataset loading
+datasets>=2.14.0
+
+# MCP SDK
+mcp>=0.1.0
+
+# Utilities
+tqdm>=4.65.0
+colorama>=0.4.6
+
+# Optional: for better performance
+# torch-cuda  # Uncomment if you have CUDA GPU
