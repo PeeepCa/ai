@@ -7,14 +7,19 @@ from typing import List, Dict, Any
 
 @dataclass
 class ModelConfig:
-    """Configuration for the neural transformer model"""
+    """Configuration for the neural transformer model
+    
+    Optimized for large datasets like nvidia/Nemotron-CC-v2.
+    For even larger models, consider scaling d_model to 256-512,
+    n_layers to 6-12, but ensure sufficient GPU/MPS memory.
+    """
     # Model architecture
-    vocab_size: int = 5000
-    d_model: int = 128  # Small model for demonstration
+    vocab_size: int = 30000  # Increased for better coverage of large, diverse datasets
+    d_model: int = 128  # Moderate size for M-series chip compatibility
     n_heads: int = 4
     n_layers: int = 3
     d_ff: int = 512
-    max_seq_length: int = 128
+    max_seq_length: int = 512  # Increased to handle longer sequences
     dropout: float = 0.1
     
     # Special tokens
@@ -30,26 +35,56 @@ class ModelConfig:
 
 @dataclass
 class TrainingConfig:
-    """Configuration for model training"""
+    """Configuration for model training
+    
+    Optimized for large datasets with gradient accumulation and streaming support.
+    """
     # Training hyperparameters
-    batch_size: int = 16
+    batch_size: int = 8  # Reduced for better memory management with large datasets
     learning_rate: float = 0.0001
     num_epochs: int = 10
     warmup_steps: int = 100
     gradient_clip: float = 1.0
+    gradient_accumulation_steps: int = 4  # Simulate batch_size of 32 (8 * 4)
     
     # Paths
     checkpoint_dir: str = "checkpoints"
     data_dir: str = "data"
     log_dir: str = "logs"
     
-    # Logging
+    # Logging and checkpointing
     log_interval: int = 10
-    save_interval: int = 100
-    eval_interval: int = 50
+    save_interval: int = 500  # Save less frequently for long training runs
+    eval_interval: int = 100  # Evaluate less frequently
+    checkpoint_every_n_steps: int = 1000  # Additional step-based checkpointing
     
     # Device
-    device: str = "cpu"  # Will auto-detect CUDA if available
+    device: str = "cpu"  # Will auto-detect CUDA/MPS if available
+
+
+@dataclass
+class DataConfig:
+    """Configuration for data loading and preprocessing
+    
+    Optimized for large datasets like nvidia/Nemotron-CC-v2.
+    """
+    # Dataset settings
+    use_streaming: bool = True  # Enable streaming for large datasets
+    max_samples: int = None  # None = use all samples, set to limit for testing
+    max_samples_vocab: int = 10000  # Samples to use for vocabulary building
+    
+    # Streaming settings
+    streaming_buffer_size: int = 10000  # Buffer size for streaming datasets
+    num_workers: int = 0  # 0 for Windows, 4+ for Linux/Mac
+    
+    # Preprocessing
+    max_length: int = 512  # Maximum sequence length (should match ModelConfig)
+    truncation: bool = True
+    padding: str = "max_length"  # or "longest" for dynamic padding
+    
+    # Vocabulary settings
+    vocab_max_size: int = 30000  # Maximum vocabulary size
+    vocab_min_frequency: int = 2  # Minimum token frequency to include in vocab
 
 
 @dataclass
