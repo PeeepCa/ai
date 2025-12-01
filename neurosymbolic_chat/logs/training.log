@@ -265,3 +265,73 @@
 2025-12-01 10:54:40,936 - httpx - INFO - HTTP Request: HEAD https://huggingface.co/datasets/nvidia/Nemotron-Post-Training-Dataset-v2/resolve/5c89e01dd720ae0f4058445ed49c5fb68a03c76e/data/multilingual_fr-00014-of-00037.parquet "HTTP/1.1 302 Found"
 2025-12-01 10:55:01,527 - httpx - INFO - HTTP Request: HEAD https://huggingface.co/datasets/nvidia/Nemotron-Post-Training-Dataset-v2/resolve/5c89e01dd720ae0f4058445ed49c5fb68a03c76e/data/multilingual_fr-00015-of-00037.parquet "HTTP/1.1 302 Found"
 2025-12-01 10:55:22,451 - httpx - INFO - HTTP Request: HEAD https://huggingface.co/datasets/nvidia/Nemotron-Post-Training-Dataset-v2/resolve/5c89e01dd720ae0f4058445ed49c5fb68a03c76e/data/multilingual_fr-00016-of-00037.parquet "HTTP/1.1 302 Found"
+2025-12-01 10:55:43,158 - httpx - INFO - HTTP Request: HEAD https://huggingface.co/datasets/nvidia/Nemotron-Post-Training-Dataset-v2/resolve/5c89e01dd720ae0f4058445ed49c5fb68a03c76e/data/multilingual_fr-00017-of-00037.parquet "HTTP/1.1 302 Found"
+2025-12-01 10:56:03,911 - httpx - INFO - HTTP Request: HEAD https://huggingface.co/datasets/nvidia/Nemotron-Post-Training-Dataset-v2/resolve/5c89e01dd720ae0f4058445ed49c5fb68a03c76e/data/multilingual_fr-00018-of-00037.parquet "HTTP/1.1 302 Found"
+2025-12-01 10:56:24,900 - httpx - INFO - HTTP Request: HEAD https://huggingface.co/datasets/nvidia/Nemotron-Post-Training-Dataset-v2/resolve/5c89e01dd720ae0f4058445ed49c5fb68a03c76e/data/multilingual_fr-00019-of-00037.parquet "HTTP/1.1 302 Found"
+2025-12-01 10:56:45,905 - httpx - INFO - HTTP Request: HEAD https://huggingface.co/datasets/nvidia/Nemotron-Post-Training-Dataset-v2/resolve/5c89e01dd720ae0f4058445ed49c5fb68a03c76e/data/multilingual_fr-00020-of-00037.parquet "HTTP/1.1 302 Found"
+2025-12-01 10:57:06,725 - httpx - INFO - HTTP Request: HEAD https://huggingface.co/datasets/nvidia/Nemotron-Post-Training-Dataset-v2/resolve/5c89e01dd720ae0f4058445ed49c5fb68a03c76e/data/multilingual_fr-00021-of-00037.parquet "HTTP/1.1 302 Found"
+2025-12-01 10:57:27,465 - httpx - INFO - HTTP Request: HEAD https://huggingface.co/datasets/nvidia/Nemotron-Post-Training-Dataset-v2/resolve/5c89e01dd720ae0f4058445ed49c5fb68a03c76e/data/multilingual_fr-00022-of-00037.parquet "HTTP/1.1 302 Found"
+2025-12-01 10:57:49,123 - httpx - INFO - HTTP Request: HEAD https://huggingface.co/datasets/nvidia/Nemotron-Post-Training-Dataset-v2/resolve/5c89e01dd720ae0f4058445ed49c5fb68a03c76e/data/multilingual_fr-00023-of-00037.parquet "HTTP/1.1 302 Found"
+2025-12-01 10:58:10,198 - httpx - INFO - HTTP Request: HEAD https://huggingface.co/datasets/nvidia/Nemotron-Post-Training-Dataset-v2/resolve/5c89e01dd720ae0f4058445ed49c5fb68a03c76e/data/multilingual_fr-00024-of-00037.parquet "HTTP/1.1 302 Found"
+2025-12-01 10:58:31,278 - httpx - INFO - HTTP Request: HEAD https://huggingface.co/datasets/nvidia/Nemotron-Post-Training-Dataset-v2/resolve/5c89e01dd720ae0f4058445ed49c5fb68a03c76e/data/multilingual_fr-00025-of-00037.parquet "HTTP/1.1 302 Found"
+2025-12-01 10:58:53,249 - httpx - INFO - HTTP Request: HEAD https://huggingface.co/datasets/nvidia/Nemotron-Post-Training-Dataset-v2/resolve/5c89e01dd720ae0f4058445ed49c5fb68a03c76e/data/multilingual_fr-00026-of-00037.parquet "HTTP/1.1 302 Found"
+2025-12-01 10:59:15,316 - httpx - INFO - HTTP Request: HEAD https://huggingface.co/datasets/nvidia/Nemotron-Post-Training-Dataset-v2/resolve/5c89e01dd720ae0f4058445ed49c5fb68a03c76e/data/multilingual_fr-00027-of-00037.parquet "HTTP/1.1 302 Found"
+2025-12-01 10:59:36,603 - httpx - INFO - HTTP Request: HEAD https://huggingface.co/datasets/nvidia/Nemotron-Post-Training-Dataset-v2/resolve/5c89e01dd720ae0f4058445ed49c5fb68a03c76e/data/multilingual_fr-00028-of-00037.parquet "HTTP/1.1 302 Found"
+2025-12-01 10:59:57,563 - httpx - INFO - HTTP Request: HEAD https://huggingface.co/datasets/nvidia/Nemotron-Post-Training-Dataset-v2/resolve/5c89e01dd720ae0f4058445ed49c5fb68a03c76e/data/multilingual_fr-00029-of-00037.parquet "HTTP/1.1 302 Found"
+2025-12-01 11:00:18,546 - httpx - INFO - HTTP Request: HEAD https://huggingface.co/datasets/nvidia/Nemotron-Post-Training-Dataset-v2/resolve/5c89e01dd720ae0f4058445ed49c5fb68a03c76e/data/multilingual_fr-00030-of-00037.parquet "HTTP/1.1 302 Found"
+2025-12-01 11:00:39,796 - httpx - INFO - HTTP Request: HEAD https://huggingface.co/datasets/nvidia/Nemotron-Post-Training-Dataset-v2/resolve/5c89e01dd720ae0f4058445ed49c5fb68a03c76e/data/multilingual_fr-00031-of-00037.parquet "HTTP/1.1 302 Found"
+2025-12-01 11:01:00,860 - httpx - INFO - HTTP Request: HEAD https://huggingface.co/datasets/nvidia/Nemotron-Post-Training-Dataset-v2/resolve/5c89e01dd720ae0f4058445ed49c5fb68a03c76e/data/multilingual_fr-00032-of-00037.parquet "HTTP/1.1 302 Found"
+2025-12-01 11:01:21,816 - httpx - INFO - HTTP Request: HEAD https://huggingface.co/datasets/nvidia/Nemotron-Post-Training-Dataset-v2/resolve/5c89e01dd720ae0f4058445ed49c5fb68a03c76e/data/multilingual_fr-00033-of-00037.parquet "HTTP/1.1 302 Found"
+2025-12-01 11:01:43,020 - httpx - INFO - HTTP Request: HEAD https://huggingface.co/datasets/nvidia/Nemotron-Post-Training-Dataset-v2/resolve/5c89e01dd720ae0f4058445ed49c5fb68a03c76e/data/multilingual_fr-00034-of-00037.parquet "HTTP/1.1 302 Found"
+2025-12-01 11:02:05,350 - httpx - INFO - HTTP Request: HEAD https://huggingface.co/datasets/nvidia/Nemotron-Post-Training-Dataset-v2/resolve/5c89e01dd720ae0f4058445ed49c5fb68a03c76e/data/multilingual_fr-00035-of-00037.parquet "HTTP/1.1 302 Found"
+2025-12-01 11:02:25,929 - httpx - INFO - HTTP Request: HEAD https://huggingface.co/datasets/nvidia/Nemotron-Post-Training-Dataset-v2/resolve/5c89e01dd720ae0f4058445ed49c5fb68a03c76e/data/multilingual_fr-00036-of-00037.parquet "HTTP/1.1 302 Found"
+2025-12-01 11:25:59,433 - utils - INFO - Vocabulary size: 10000
+2025-12-01 11:25:59,434 - utils - INFO - Creating Nemotron dataset...
+2025-12-01 11:25:59,645 - httpx - INFO - HTTP Request: HEAD https://huggingface.co/datasets/nvidia/Nemotron-Post-Training-Dataset-v2/resolve/main/README.md "HTTP/1.1 200 OK"
+2025-12-01 11:25:59,794 - httpx - INFO - HTTP Request: HEAD https://huggingface.co/datasets/nvidia/Nemotron-Post-Training-Dataset-v2/resolve/5c89e01dd720ae0f4058445ed49c5fb68a03c76e/Nemotron-Post-Training-Dataset-v2.py "HTTP/1.1 404 Not Found"
+2025-12-01 11:26:00,193 - httpx - INFO - HTTP Request: HEAD https://s3.amazonaws.com/datasets.huggingface.co/datasets/datasets/nvidia/Nemotron-Post-Training-Dataset-v2/nvidia/Nemotron-Post-Training-Dataset-v2.py "HTTP/1.1 404 Not Found"
+2025-12-01 11:26:00,435 - httpx - INFO - HTTP Request: HEAD https://huggingface.co/datasets/nvidia/Nemotron-Post-Training-Dataset-v2/resolve/5c89e01dd720ae0f4058445ed49c5fb68a03c76e/.huggingface.yaml "HTTP/1.1 404 Not Found"
+2025-12-01 11:26:00,683 - httpx - INFO - HTTP Request: GET https://datasets-server.huggingface.co/info?dataset=nvidia/Nemotron-Post-Training-Dataset-v2 "HTTP/1.1 200 OK"
+2025-12-01 11:26:02,188 - httpx - INFO - HTTP Request: HEAD https://huggingface.co/datasets/nvidia/Nemotron-Post-Training-Dataset-v2/resolve/5c89e01dd720ae0f4058445ed49c5fb68a03c76e/dataset_infos.json "HTTP/1.1 404 Not Found"
+2025-12-01 11:26:22,161 - httpx - INFO - HTTP Request: HEAD https://huggingface.co/datasets/nvidia/Nemotron-Post-Training-Dataset-v2/resolve/main/README.md "HTTP/1.1 200 OK"
+2025-12-01 11:26:22,292 - httpx - INFO - HTTP Request: HEAD https://huggingface.co/datasets/nvidia/Nemotron-Post-Training-Dataset-v2/resolve/5c89e01dd720ae0f4058445ed49c5fb68a03c76e/Nemotron-Post-Training-Dataset-v2.py "HTTP/1.1 404 Not Found"
+2025-12-01 11:26:22,718 - httpx - INFO - HTTP Request: HEAD https://s3.amazonaws.com/datasets.huggingface.co/datasets/datasets/nvidia/Nemotron-Post-Training-Dataset-v2/nvidia/Nemotron-Post-Training-Dataset-v2.py "HTTP/1.1 404 Not Found"
+2025-12-01 11:26:22,854 - httpx - INFO - HTTP Request: HEAD https://huggingface.co/datasets/nvidia/Nemotron-Post-Training-Dataset-v2/resolve/5c89e01dd720ae0f4058445ed49c5fb68a03c76e/.huggingface.yaml "HTTP/1.1 404 Not Found"
+2025-12-01 11:26:23,020 - httpx - INFO - HTTP Request: GET https://datasets-server.huggingface.co/info?dataset=nvidia/Nemotron-Post-Training-Dataset-v2 "HTTP/1.1 200 OK"
+2025-12-01 11:26:24,043 - httpx - INFO - HTTP Request: HEAD https://huggingface.co/datasets/nvidia/Nemotron-Post-Training-Dataset-v2/resolve/5c89e01dd720ae0f4058445ed49c5fb68a03c76e/dataset_infos.json "HTTP/1.1 404 Not Found"
+2025-12-01 11:26:50,876 - utils - INFO - Nemotron dataset statistics: {'total_pairs': 414467, 'avg_input_words': 155.97296527829718, 'avg_response_words': 423.4677429083618, 'max_input_words': 2184, 'max_response_words': 7797, 'min_input_words': 4, 'min_response_words': 7}
+2025-12-01 11:26:50,883 - utils - INFO - Creating model...
+2025-12-01 11:26:51,056 - utils - INFO - Model parameters: 3.16M
+2025-12-01 11:26:54,260 - utils - INFO - Starting training for 10 epochs...
+2025-12-01 13:02:06,374 - utils - INFO - Epoch 1/10 - Loss: 4.4033
+2025-12-01 13:02:06,470 - utils - INFO - Saved best model with loss: 4.4033
+2025-12-01 15:26:09,901 - utils - INFO - Using device: cpu
+2025-12-01 15:26:09,902 - utils - INFO - Using Nemotron dataset with splits: ['code', 'math']
+2025-12-01 15:26:09,903 - utils - INFO - Building vocabulary from Nemotron dataset...
+2025-12-01 15:26:10,822 - httpx - INFO - HTTP Request: HEAD https://huggingface.co/datasets/nvidia/Nemotron-Post-Training-Dataset-v2/resolve/main/README.md "HTTP/1.1 200 OK"
+2025-12-01 15:26:10,954 - httpx - INFO - HTTP Request: HEAD https://huggingface.co/datasets/nvidia/Nemotron-Post-Training-Dataset-v2/resolve/5c89e01dd720ae0f4058445ed49c5fb68a03c76e/Nemotron-Post-Training-Dataset-v2.py "HTTP/1.1 404 Not Found"
+2025-12-01 15:26:11,372 - httpx - INFO - HTTP Request: HEAD https://s3.amazonaws.com/datasets.huggingface.co/datasets/datasets/nvidia/Nemotron-Post-Training-Dataset-v2/nvidia/Nemotron-Post-Training-Dataset-v2.py "HTTP/1.1 404 Not Found"
+2025-12-01 15:26:11,563 - httpx - INFO - HTTP Request: GET https://huggingface.co/api/datasets/nvidia/Nemotron-Post-Training-Dataset-v2/revision/5c89e01dd720ae0f4058445ed49c5fb68a03c76e "HTTP/1.1 200 OK"
+2025-12-01 15:26:11,694 - httpx - INFO - HTTP Request: HEAD https://huggingface.co/datasets/nvidia/Nemotron-Post-Training-Dataset-v2/resolve/5c89e01dd720ae0f4058445ed49c5fb68a03c76e/.huggingface.yaml "HTTP/1.1 404 Not Found"
+2025-12-01 15:26:14,947 - httpx - INFO - HTTP Request: GET https://datasets-server.huggingface.co/info?dataset=nvidia/Nemotron-Post-Training-Dataset-v2 "HTTP/1.1 200 OK"
+2025-12-01 15:26:15,113 - httpx - INFO - HTTP Request: GET https://huggingface.co/api/datasets/nvidia/Nemotron-Post-Training-Dataset-v2/tree/5c89e01dd720ae0f4058445ed49c5fb68a03c76e/data?recursive=true&expand=false "HTTP/1.1 200 OK"
+2025-12-01 15:26:15,263 - httpx - INFO - HTTP Request: GET https://huggingface.co/api/datasets/nvidia/Nemotron-Post-Training-Dataset-v2/tree/5c89e01dd720ae0f4058445ed49c5fb68a03c76e?recursive=false&expand=false "HTTP/1.1 200 OK"
+2025-12-01 15:26:16,125 - httpx - INFO - HTTP Request: HEAD https://huggingface.co/datasets/nvidia/Nemotron-Post-Training-Dataset-v2/resolve/5c89e01dd720ae0f4058445ed49c5fb68a03c76e/dataset_infos.json "HTTP/1.1 404 Not Found"
+2025-12-01 15:26:36,679 - utils - INFO - Vocabulary size: 10000
+2025-12-01 15:26:36,680 - utils - INFO - Creating Nemotron dataset...
+2025-12-01 15:26:36,830 - httpx - INFO - HTTP Request: HEAD https://huggingface.co/datasets/nvidia/Nemotron-Post-Training-Dataset-v2/resolve/main/README.md "HTTP/1.1 200 OK"
+2025-12-01 15:26:36,998 - httpx - INFO - HTTP Request: HEAD https://huggingface.co/datasets/nvidia/Nemotron-Post-Training-Dataset-v2/resolve/5c89e01dd720ae0f4058445ed49c5fb68a03c76e/Nemotron-Post-Training-Dataset-v2.py "HTTP/1.1 404 Not Found"
+2025-12-01 15:26:37,403 - httpx - INFO - HTTP Request: HEAD https://s3.amazonaws.com/datasets.huggingface.co/datasets/datasets/nvidia/Nemotron-Post-Training-Dataset-v2/nvidia/Nemotron-Post-Training-Dataset-v2.py "HTTP/1.1 404 Not Found"
+2025-12-01 15:26:37,539 - httpx - INFO - HTTP Request: HEAD https://huggingface.co/datasets/nvidia/Nemotron-Post-Training-Dataset-v2/resolve/5c89e01dd720ae0f4058445ed49c5fb68a03c76e/.huggingface.yaml "HTTP/1.1 404 Not Found"
+2025-12-01 15:26:37,720 - httpx - INFO - HTTP Request: GET https://datasets-server.huggingface.co/info?dataset=nvidia/Nemotron-Post-Training-Dataset-v2 "HTTP/1.1 200 OK"
+2025-12-01 15:26:38,786 - httpx - INFO - HTTP Request: HEAD https://huggingface.co/datasets/nvidia/Nemotron-Post-Training-Dataset-v2/resolve/5c89e01dd720ae0f4058445ed49c5fb68a03c76e/dataset_infos.json "HTTP/1.1 404 Not Found"
+2025-12-01 15:26:57,068 - httpx - INFO - HTTP Request: HEAD https://huggingface.co/datasets/nvidia/Nemotron-Post-Training-Dataset-v2/resolve/main/README.md "HTTP/1.1 200 OK"
+2025-12-01 15:26:57,197 - httpx - INFO - HTTP Request: HEAD https://huggingface.co/datasets/nvidia/Nemotron-Post-Training-Dataset-v2/resolve/5c89e01dd720ae0f4058445ed49c5fb68a03c76e/Nemotron-Post-Training-Dataset-v2.py "HTTP/1.1 404 Not Found"
+2025-12-01 15:26:57,587 - httpx - INFO - HTTP Request: HEAD https://s3.amazonaws.com/datasets.huggingface.co/datasets/datasets/nvidia/Nemotron-Post-Training-Dataset-v2/nvidia/Nemotron-Post-Training-Dataset-v2.py "HTTP/1.1 404 Not Found"
+2025-12-01 15:26:57,717 - httpx - INFO - HTTP Request: HEAD https://huggingface.co/datasets/nvidia/Nemotron-Post-Training-Dataset-v2/resolve/5c89e01dd720ae0f4058445ed49c5fb68a03c76e/.huggingface.yaml "HTTP/1.1 404 Not Found"
+2025-12-01 15:26:57,897 - httpx - INFO - HTTP Request: GET https://datasets-server.huggingface.co/info?dataset=nvidia/Nemotron-Post-Training-Dataset-v2 "HTTP/1.1 200 OK"
+2025-12-01 15:26:58,928 - httpx - INFO - HTTP Request: HEAD https://huggingface.co/datasets/nvidia/Nemotron-Post-Training-Dataset-v2/resolve/5c89e01dd720ae0f4058445ed49c5fb68a03c76e/dataset_infos.json "HTTP/1.1 404 Not Found"
+2025-12-01 15:27:34,942 - utils - INFO - Nemotron dataset statistics: {'total_pairs': 414467, 'avg_input_words': 155.97296527829718, 'avg_response_words': 423.4677429083618, 'max_input_words': 2184, 'max_response_words': 7797, 'min_input_words': 4, 'min_response_words': 7}
+2025-12-01 15:27:34,943 - utils - INFO - Creating model...
+2025-12-01 15:27:34,972 - utils - INFO - Model parameters: 3.16M
+2025-12-01 15:27:38,947 - utils - INFO - Starting training for 10 epochs...

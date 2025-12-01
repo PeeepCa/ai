@@ -67,6 +67,51 @@ class ConversationDataset(Dataset):
         }
 
 
+class IterableConversationDataset(torch.utils.data.IterableDataset):
+    """Iterable Dataset for large conversation datasets (streaming)"""
+    
+    def __init__(
+        self,
+        dataset,
+        vocab: Dict[str, int],
+        max_length: int = 128
+    ):
+        self.dataset = dataset
+        self.vocab = vocab
+        self.max_length = max_length
+    
+    def __iter__(self):
+        for item in self.dataset:
+            # Extract user-assistant pairs (simplified logic matching nemotron_dataset)
+            # Note: This assumes the underlying dataset yields items compatible with our processing logic
+            # For Nemotron, we might need to process the raw item here or ensure the passed dataset
+            # is already yielding (user, response) tuples.
+            # To keep it generic, let's assume the passed dataset yields (user, response) tuples
+            # or we handle the raw item if it's a dict.
+            
+            user_input, response = None, None
+            
+            if isinstance(item, tuple) and len(item) == 2:
+                user_input, response = item
+            elif isinstance(item, dict):
+                # Try to extract from dict if it's a raw sample
+                # This logic duplicates some of nemotron_dataset.py but is needed if we stream raw data
+                # For now, let's assume the caller (nemotron_dataset) handles the extraction and yields pairs
+                pass
+            
+            if user_input and response:
+                # Encode
+                input_ids = encode_text(user_input, self.vocab, self.max_length, add_special_tokens=True)
+                target_ids = encode_text(response, self.vocab, self.max_length, add_special_tokens=True)
+                
+                yield {
+                    "input_ids": torch.tensor(input_ids, dtype=torch.long),
+                    "target_ids": torch.tensor(target_ids, dtype=torch.long),
+                    "input_text": user_input,
+                    "target_text": response
+                }
+
+
 def create_dataset(
     vocab: Dict[str, int],
     max_length: int = 128,

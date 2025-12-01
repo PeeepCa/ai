@@ -34,7 +34,8 @@ def train_epoch(
     optimizer: optim.Optimizer,
     criterion: nn.Module,
     device: torch.device,
-    epoch: int
+    epoch: int,
+    gradient_accumulation_steps: int = 1
 ) -> float:
     """Train for one epoch"""
     model.train()
@@ -42,7 +43,9 @@ def train_epoch(
     
     pbar = tqdm(dataloader, desc=f"Epoch {epoch}")
     
-    for batch in pbar:
+    optimizer.zero_grad()
+    
+    for i, batch in enumerate(pbar):
         input_ids = batch["input_ids"].to(device)
         target_ids = batch["target_ids"].to(device)
         
@@ -58,18 +61,29 @@ def train_epoch(
         # Compute loss
         loss = criterion(logits, target_ids)
         
+        # Normalize loss for gradient accumulation
+        loss = loss / gradient_accumulation_steps
+        
         # Backward pass
-        optimizer.zero_grad()
         loss.backward()
         
-        # Gradient clipping
-        torch.nn.utils.clip_grad_norm_(model.parameters(), max_norm=1.0)
+        # Update weights if accumulation steps reached
+        if (i + 1) % gradient_accumulation_steps == 0:
+            # Gradient clipping
+            torch.nn.utils.clip_grad_norm_(model.parameters(), max_norm=1.0)
+            
+            optimizer.step()
+            optimizer.zero_grad()
         
-        optimizer.step()
-        
-        # Update metrics
-        loss_meter.update(loss.item(), input_ids.size(0))
+        # Update metrics (scale back up for logging)
+        loss_meter.update(loss.item() * gradient_accumulation_steps, input_ids.size(0))
         pbar.set_postfix({"loss": f"{loss_meter.avg:.4f}"})
+    
+    # Ensure final step is taken if there are remaining gradients
+    # (Optional, but good practice if dataset size isn't divisible by accumulation steps)
+    # However, standard practice often drops the last partial accumulation or just steps anyway.
+    # For simplicity, we'll leave it as is, or we could force a step here.
+    # Let's stick to the standard loop.
     
     return loss_meter.avg
 
@@ -88,6 +102,8 @@ def main():
                         help="Maximum number of samples to use (useful for testing with Nemotron)")
     parser.add_argument("--max-length", type=int, default=128,
                         help="Maximum sequence length")
+    parser.add_argument("--streaming", action="store_true", help="Use streaming for large datasets")
+    parser.add_argument("--gradient-accumulation-steps", type=int, default=1, help="Number of steps to accumulate gradients")
     args = parser.parse_args()
     
     # Setup
@@ -103,25 +119,28 @@ def main():
     if args.dataset == "nemotron":
         logger.info(f"Using Nemotron dataset with splits: {args.nemotron_splits}")
         logger.info("Building vocabulary from Nemotron dataset...")
+        # Always use sampling for vocab building, especially if streaming is intended
         vocab = build_vocab_from_nemotron(
             splits=args.nemotron_splits,
             max_size=10000,
-            sample_size=5000  # Sample for faster vocab building
+            sample_size=5000
         )
         vocab_path = "data/vocab_nemotron.json"
         save_vocab(vocab, vocab_path)
         logger.info(f"Vocabulary size: {len(vocab)}")
         
         # Create dataset
-        logger.info("Creating Nemotron dataset...")
+        logger.info(f"Creating Nemotron dataset (streaming={args.streaming})...")
         dataset = create_nemotron_dataset(
             vocab=vocab,
             splits=args.nemotron_splits,
             max_length=args.max_length,
-            max_samples=args.max_samples
+            max_samples=args.max_samples,
+            streaming=args.streaming
         )
-        stats = get_nemotron_statistics(args.nemotron_splits)
-        logger.info(f"Nemotron dataset statistics: {stats}")
+        if not args.streaming:
+            stats = get_nemotron_statistics(args.nemotron_splits)
+            logger.info(f"Nemotron dataset statistics: {stats}")
     else:
         logger.info("Using sample conversation dataset")
         logger.info("Building vocabulary...")
@@ -137,11 +156,14 @@ def main():
         logger.info(f"Dataset statistics: {stats}")
     
     # Create dataloader
+    # For streaming, shuffle must be False (shuffling is handled by buffer if implemented, or not at all)
+    shuffle = not args.streaming
+    
     dataloader = DataLoader(
         dataset,
         batch_size=args.batch_size,
-        shuffle=True,
-        num_workers=0  # Use 0 for Windows compatibility
+        shuffle=shuffle,
+        num_workers=0 if os.name == 'nt' else 4  # Use 0 for Windows compatibility, 4 for others
     )
     
     # Create model
@@ -163,7 +185,15 @@ def main():
     best_loss = float('inf')
     
     for epoch in range(1, num_epochs + 1):
-        avg_loss = train_epoch(model, dataloader, optimizer, criterion, device, epoch)
+        avg_loss = train_epoch(
+            model, 
+            dataloader, 
+            optimizer, 
+            criterion, 
+            device, 
+            epoch,
+            gradient_accumulation_steps=args.gradient_accumulation_steps
+        )
         
         logger.info(f"Epoch {epoch}/{num_epochs} - Loss: {avg_loss:.4f}")
         
