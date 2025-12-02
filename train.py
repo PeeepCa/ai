@@ -25,6 +25,7 @@ from config import ModelConfig, TrainingConfig
 from utils import (
     setup_logging,
     save_checkpoint,
+    load_checkpoint,
     save_vocab,
     get_device,
     count_parameters,
@@ -108,6 +109,7 @@ def main():
                         help="Maximum sequence length")
     parser.add_argument("--streaming", action="store_true", help="Use streaming for large datasets")
     parser.add_argument("--gradient-accumulation-steps", type=int, default=1, help="Number of steps to accumulate gradients")
+    parser.add_argument("--resume-from", type=str, default=None, help="Path to checkpoint to resume from (for two-stage training)")
     args = parser.parse_args()
     
     # Setup
@@ -205,13 +207,22 @@ def main():
     criterion = nn.CrossEntropyLoss(ignore_index=vocab["<PAD>"])
     optimizer = optim.Adam(model.parameters(), lr=args.lr)
     
+    # Load checkpoint if resuming
+    start_epoch = 1
+    if args.resume_from:
+        logger.info(f"Loading checkpoint from {args.resume_from}...")
+        checkpoint = load_checkpoint(args.resume_from, model, optimizer)
+        start_epoch = checkpoint.get('epoch', 0) + 1
+        logger.info(f"Resuming from epoch {start_epoch}")
+        logger.info(f"Previous loss: {checkpoint.get('loss', 'N/A')}")
+    
     # Training loop
     num_epochs = 1 if args.test_mode else args.epochs
     logger.info(f"Starting training for {num_epochs} epochs...")
     
     best_loss = float('inf')
     
-    for epoch in range(1, num_epochs + 1):
+    for epoch in range(start_epoch, start_epoch + num_epochs):
         avg_loss = train_epoch(
             model, 
             dataloader, 

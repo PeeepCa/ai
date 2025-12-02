@@ -20,14 +20,7 @@ This guide covers all available datasets for training your neuro-symbolic chat m
 - **Authentication**: Not required
 - **Memory**: Moderate
 
-### 3. Nemotron (Optional - Large Dataset)
-- **Dataset**: `nvidia/Nemotron-Post-Training-Dataset-v2`
-- **Size**: Very large (10B+ tokens)
-- **Use Case**: Advanced training with massive data
-- **Authentication**: Required (HuggingFace token)
-- **Memory**: Very high (requires streaming)
-
-### 4. Sample (Built-in)
+### 3. Sample (Built-in)
 - **Size**: 20 conversation pairs
 - **Use Case**: Testing and development
 - **Authentication**: Not required
@@ -49,11 +42,13 @@ python train.py --dataset tinystories --max-samples 1000 --epochs 1 --batch-size
 **Stage 2: Instruction Tuning with OpenHermes**
 ```bash
 # Load pretrained model and fine-tune
-python train.py --dataset openhermes --epochs 3 --streaming --batch-size 8 --gradient-accumulation-steps 4
+python train.py --dataset openhermes --epochs 3 --streaming --batch-size 8 --gradient-accumulation-steps 4 --resume-from checkpoints/final_model.pt
 
 # Quick test
-python train.py --dataset openhermes --max-samples 1000 --epochs 1 --batch-size 16
+python train.py --dataset openhermes --max-samples 1000 --epochs 1 --batch-size 16 --resume-from checkpoints/final_model.pt
 ```
+
+> **Note**: The `--resume-from` argument loads the pretrained model from Stage 1. This is the recommended approach for best results!
 
 ### Single-Stage Training
 
@@ -94,6 +89,7 @@ python train.py --dataset tinystories --epochs 10 --streaming --batch-size 8
 --max-samples 1000                  # Limit samples (for testing)
 --max-length 512                    # Maximum sequence length
 --lr 0.0001                         # Learning rate
+--resume-from checkpoints/final_model.pt  # Load pretrained checkpoint (for two-stage training)
 ```
 
 ## Memory Optimization
