@@ -17,7 +17,7 @@ init()
 class ChatInterface:
     """Interactive chat interface"""
     
-    def __init__(self, model_path: str = "checkpoints/best_model.pt", vocab_path: str = "data/vocab_nemotron.json"):
+    def __init__(self, model_path: str = "checkpoints/best_model.pt", vocab_path: str = "data/vocab_tinystories.json"):
         self.model_path = model_path
         self.vocab_path = vocab_path
         self.hybrid_model = None
@@ -202,7 +202,7 @@ def main():
     
     parser = argparse.ArgumentParser(description="Chat with the neuro-symbolic model")
     parser.add_argument("--model", type=str, default="checkpoints/best_model.pt", help="Path to model checkpoint")
-    parser.add_argument("--vocab", type=str, default="data/vocab_nemotron.json", help="Path to vocabulary file")
+    parser.add_argument("--vocab", type=str, default="data/vocab_tinystories.json", help="Path to vocabulary file")
     args = parser.parse_args()
     
     interface = ChatInterface(model_path=args.model, vocab_path=args.vocab)
