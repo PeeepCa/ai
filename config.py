@@ -66,8 +66,14 @@ class TrainingConfig:
 class DataConfig:
     """Configuration for data loading and preprocessing
     
-    Optimized for large datasets like nvidia/Nemotron-CC-v2.
+    Optimized for various datasets:
+    - TinyStories: Pretraining with simple stories
+    - OpenHermes-2.5: Instruction tuning with conversations
+    - Nemotron: Large-scale training (requires authentication)
     """
+    # Dataset selection
+    dataset_name: str = "tinystories"  # Options: sample, tinystories, openhermes, nemotron
+    
     # Dataset settings
     use_streaming: bool = True  # Enable streaming for large datasets
     max_samples: int = None  # None = use all samples, set to limit for testing
@@ -85,6 +91,15 @@ class DataConfig:
     # Vocabulary settings
     vocab_max_size: int = 30000  # Maximum vocabulary size
     vocab_min_frequency: int = 2  # Minimum token frequency to include in vocab
+    
+    # Dataset-specific settings
+    nemotron_splits: list = None  # For Nemotron: ["code", "math"]
+    tinystories_split: str = "train"  # For TinyStories: "train" or "validation"
+    openhermes_split: str = "train"  # For OpenHermes: "train"
+    
+    def __post_init__(self):
+        if self.nemotron_splits is None:
+            self.nemotron_splits = ["code", "math"]
 
 
 @dataclass

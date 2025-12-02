@@ -16,6 +16,16 @@ from nemotron_dataset import (
     create_nemotron_dataset,
     get_nemotron_statistics
 )
+from tinystories_dataset import (
+    build_vocab_from_tinystories,
+    create_tinystories_dataset,
+    get_tinystories_statistics
+)
+from openhermes_dataset import (
+    build_vocab_from_openhermes,
+    create_openhermes_dataset,
+    get_openhermes_statistics
+)
 from config import ModelConfig, TrainingConfig
 from utils import (
     setup_logging,
@@ -94,8 +104,9 @@ def main():
     parser.add_argument("--batch-size", type=int, default=16, help="Batch size")
     parser.add_argument("--lr", type=float, default=0.0001, help="Learning rate")
     parser.add_argument("--test-mode", action="store_true", help="Run in test mode (1 epoch)")
-    parser.add_argument("--dataset", type=str, default="sample", choices=["sample", "nemotron"],
-                        help="Dataset to use: 'sample' for built-in samples, 'nemotron' for Nvidia Nemotron dataset")
+    parser.add_argument("--dataset", type=str, default="sample", 
+                        choices=["sample", "tinystories", "openhermes", "nemotron"],
+                        help="Dataset to use: 'sample' (built-in), 'tinystories' (pretraining), 'openhermes' (instruction tuning), 'nemotron' (large dataset)")
     parser.add_argument("--nemotron-splits", type=str, nargs="+", default=["code", "math"],
                         help="Nemotron dataset splits to use (e.g., code math)")
     parser.add_argument("--max-samples", type=int, default=None,
@@ -116,7 +127,55 @@ def main():
     os.makedirs("data", exist_ok=True)
     
     # Build vocabulary and create dataset based on selected dataset type
-    if args.dataset == "nemotron":
+    if args.dataset == "tinystories":
+        logger.info("Using TinyStories dataset for pretraining")
+        logger.info("Building vocabulary from TinyStories dataset...")
+        vocab = build_vocab_from_tinystories(
+            max_size=30000,
+            sample_size=10000
+        )
+        vocab_path = "data/vocab_tinystories.json"
+        save_vocab(vocab, vocab_path)
+        logger.info(f"Vocabulary size: {len(vocab)}")
+        
+        # Create dataset
+        logger.info(f"Creating TinyStories dataset (streaming={args.streaming})...")
+        dataset = create_tinystories_dataset(
+            vocab=vocab,
+            split="train",
+            max_length=args.max_length,
+            max_samples=args.max_samples,
+            streaming=args.streaming
+        )
+        if not args.streaming:
+            stats = get_tinystories_statistics(split="train")
+            logger.info(f"TinyStories dataset statistics: {stats}")
+    
+    elif args.dataset == "openhermes":
+        logger.info("Using OpenHermes-2.5 dataset for instruction tuning")
+        logger.info("Building vocabulary from OpenHermes dataset...")
+        vocab = build_vocab_from_openhermes(
+            max_size=30000,
+            sample_size=10000
+        )
+        vocab_path = "data/vocab_openhermes.json"
+        save_vocab(vocab, vocab_path)
+        logger.info(f"Vocabulary size: {len(vocab)}")
+        
+        # Create dataset
+        logger.info(f"Creating OpenHermes dataset (streaming={args.streaming})...")
+        dataset = create_openhermes_dataset(
+            vocab=vocab,
+            split="train",
+            max_length=args.max_length,
+            max_samples=args.max_samples,
+            streaming=args.streaming
+        )
+        if not args.streaming:
+            stats = get_openhermes_statistics(split="train")
+            logger.info(f"OpenHermes dataset statistics: {stats}")
+    
+    elif args.dataset == "nemotron":
         logger.info(f"Using Nemotron dataset with splits: {args.nemotron_splits}")
         logger.info("Building vocabulary from Nemotron dataset...")
         # Always use sampling for vocab building, especially if streaming is intended
@@ -141,7 +200,8 @@ def main():
         if not args.streaming:
             stats = get_nemotron_statistics(args.nemotron_splits)
             logger.info(f"Nemotron dataset statistics: {stats}")
-    else:
+    
+    else:  # sample dataset
         logger.info("Using sample conversation dataset")
         logger.info("Building vocabulary...")
         vocab = build_vocab_from_conversations()
