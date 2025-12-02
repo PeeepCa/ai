@@ -6,6 +6,7 @@ import argparse
 import torch
 import torch.nn as nn
 import torch.optim as optim
+from torch.optim.lr_scheduler import ReduceLROnPlateau
 from torch.utils.data import DataLoader
 from tqdm import tqdm
 
@@ -110,6 +111,8 @@ def main():
     parser.add_argument("--streaming", action="store_true", help="Use streaming for large datasets")
     parser.add_argument("--gradient-accumulation-steps", type=int, default=1, help="Number of steps to accumulate gradients")
     parser.add_argument("--resume-from", type=str, default=None, help="Path to checkpoint to resume from (for two-stage training)")
+    parser.add_argument("--early-stopping-patience", type=int, default=3, help="Number of epochs to wait for improvement before stopping")
+    parser.add_argument("--use-lr-scheduler", action="store_true", help="Use learning rate scheduler (ReduceLROnPlateau)")
     args = parser.parse_args()
     
     # Setup
@@ -188,11 +191,15 @@ def main():
     # For streaming, shuffle must be False (shuffling is handled by buffer if implemented, or not at all)
     shuffle = not args.streaming
     
+    # num_workers must be 0 for streaming datasets (IterableDataset with generators can't be pickled)
+    # Also use 0 for Windows compatibility
+    num_workers = 0 if (os.name == 'nt' or args.streaming) else 4
+    
     dataloader = DataLoader(
         dataset,
         batch_size=args.batch_size,
         shuffle=shuffle,
-        num_workers=0 if os.name == 'nt' else 4  # Use 0 for Windows compatibility, 4 for others
+        num_workers=num_workers
     )
     
     # Create model
@@ -205,7 +212,14 @@ def main():
     
     # Setup training
     criterion = nn.CrossEntropyLoss(ignore_index=vocab["<PAD>"])
-    optimizer = optim.Adam(model.parameters(), lr=args.lr)
+    # Add weight decay for regularization
+    optimizer = optim.Adam(model.parameters(), lr=args.lr, weight_decay=0.01)
+    
+    # Setup learning rate scheduler if requested
+    scheduler = None
+    if args.use_lr_scheduler:
+        scheduler = ReduceLROnPlateau(optimizer, mode='min', factor=0.5, patience=2)
+        logger.info("Using ReduceLROnPlateau scheduler (factor=0.5, patience=2)")
     
     # Load checkpoint if resuming
     start_epoch = 1
@@ -221,6 +235,7 @@ def main():
     logger.info(f"Starting training for {num_epochs} epochs...")
     
     best_loss = float('inf')
+    epochs_without_improvement = 0
     
     for epoch in range(start_epoch, start_epoch + num_epochs):
         avg_loss = train_epoch(
@@ -233,11 +248,18 @@ def main():
             gradient_accumulation_steps=args.gradient_accumulation_steps
         )
         
-        logger.info(f"Epoch {epoch}/{num_epochs} - Loss: {avg_loss:.4f}")
+        logger.info(f"Epoch {epoch}/{start_epoch + num_epochs - 1} - Loss: {avg_loss:.4f}")
         
-        # Save checkpoint
+        # Update learning rate scheduler if enabled
+        if scheduler is not None:
+            scheduler.step(avg_loss)
+            current_lr = optimizer.param_groups[0]['lr']
+            logger.info(f"Current learning rate: {current_lr:.6f}")
+        
+        # Check for improvement
         if avg_loss < best_loss:
             best_loss = avg_loss
+            epochs_without_improvement = 0
             checkpoint_path = "checkpoints/best_model.pt"
             save_checkpoint(
                 model=model,
@@ -248,6 +270,15 @@ def main():
                 metadata={"vocab_size": len(vocab)}
             )
             logger.info(f"Saved best model with loss: {avg_loss:.4f}")
+        else:
+            epochs_without_improvement += 1
+            logger.info(f"No improvement for {epochs_without_improvement} epoch(s)")
+            
+            # Early stopping check
+            if epochs_without_improvement >= args.early_stopping_patience:
+                logger.info(f"Early stopping triggered after {epochs_without_improvement} epochs without improvement")
+                logger.info(f"Best loss achieved: {best_loss:.4f}")
+                break
     
     # Save final model
     final_path = "checkpoints/final_model.pt"
