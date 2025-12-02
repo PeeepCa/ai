@@ -76,8 +76,8 @@ def train_epoch(
         
         # Update weights if accumulation steps reached
         if (i + 1) % gradient_accumulation_steps == 0:
-            # Gradient clipping
-            torch.nn.utils.clip_grad_norm_(model.parameters(), max_norm=1.0)
+            # Gradient clipping (tighter clipping for stability)
+            torch.nn.utils.clip_grad_norm_(model.parameters(), max_norm=0.5)
             
             optimizer.step()
             optimizer.zero_grad()
