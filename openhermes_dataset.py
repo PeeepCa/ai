@@ -183,8 +183,10 @@ def create_openhermes_dataset(
     dataset = load_openhermes_dataset(streaming=streaming, split=split)
     
     if streaming:
-        # For streaming, wrap in IterableConversationDataset
-        def conversation_generator():
+        # For streaming, we need to pass a callable that creates a fresh iterator for each epoch
+        # This is critical because generators are exhausted after one pass
+        def conversation_generator_factory():
+            """Factory function that creates a fresh generator for each epoch"""
             pair_count = 0
             for item in dataset:
                 if max_samples and pair_count >= max_samples:
@@ -198,9 +200,9 @@ def create_openhermes_dataset(
                     yield (user_msg, assistant_msg)
                     pair_count += 1
         
-        # Create iterable dataset
+        # Create iterable dataset with the factory function (callable)
         return IterableConversationDataset(
-            dataset=conversation_generator(),
+            dataset=conversation_generator_factory,
             vocab=vocab,
             max_length=max_length
         )

@@ -134,9 +134,10 @@ def create_tinystories_dataset(
     dataset = load_tinystories_dataset(streaming=streaming, split=split)
     
     if streaming:
-        # For streaming, wrap in IterableConversationDataset
-        # We need to convert stories to (input, target) pairs
-        def story_generator():
+        # For streaming, we need to pass a callable that creates a fresh iterator for each epoch
+        # This is critical because generators are exhausted after one pass
+        def story_generator_factory():
+            """Factory function that creates a fresh generator for each epoch"""
             count = 0
             for item in dataset:
                 if max_samples and count >= max_samples:
@@ -154,9 +155,9 @@ def create_tinystories_dataset(
                 yield (story, story)
                 count += 1
         
-        # Create iterable dataset
+        # Create iterable dataset with the factory function (callable)
         return IterableConversationDataset(
-            dataset=story_generator(),
+            dataset=story_generator_factory,
             vocab=vocab,
             max_length=max_length
         )

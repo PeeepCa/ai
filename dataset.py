@@ -76,12 +76,20 @@ class IterableConversationDataset(torch.utils.data.IterableDataset):
         vocab: Dict[str, int],
         max_length: int = 128
     ):
+        # Store the dataset - it should be either:
+        # 1. A HuggingFace IterableDataset (which creates new iterator on each iter())
+        # 2. A callable that returns an iterator
         self.dataset = dataset
         self.vocab = vocab
         self.max_length = max_length
     
     def __iter__(self):
-        for item in self.dataset:
+        # Get a fresh iterator for this epoch
+        # If dataset is callable, call it to get a new iterator
+        # Otherwise, iterate over it directly (HF datasets handle this correctly)
+        dataset_iter = self.dataset() if callable(self.dataset) else iter(self.dataset)
+        
+        for item in dataset_iter:
             # Extract user-assistant pairs (simplified logic matching nemotron_dataset)
             # Note: This assumes the underlying dataset yields items compatible with our processing logic
             # For Nemotron, we might need to process the raw item here or ensure the passed dataset
