@@ -11,11 +11,6 @@ from tqdm import tqdm
 
 from model import TransformerModel
 from dataset import build_vocab_from_conversations, create_dataset, get_data_statistics
-from nemotron_dataset import (
-    build_vocab_from_nemotron,
-    create_nemotron_dataset,
-    get_nemotron_statistics
-)
 from tinystories_dataset import (
     build_vocab_from_tinystories,
     create_tinystories_dataset,
@@ -104,11 +99,9 @@ def main():
     parser.add_argument("--batch-size", type=int, default=16, help="Batch size")
     parser.add_argument("--lr", type=float, default=0.0001, help="Learning rate")
     parser.add_argument("--test-mode", action="store_true", help="Run in test mode (1 epoch)")
-    parser.add_argument("--dataset", type=str, default="sample", 
-                        choices=["sample", "tinystories", "openhermes", "nemotron"],
-                        help="Dataset to use: 'sample' (built-in), 'tinystories' (pretraining), 'openhermes' (instruction tuning), 'nemotron' (large dataset)")
-    parser.add_argument("--nemotron-splits", type=str, nargs="+", default=["code", "math"],
-                        help="Nemotron dataset splits to use (e.g., code math)")
+    parser.add_argument("--dataset", type=str, default="tinystories", 
+                        choices=["sample", "tinystories", "openhermes"],
+                        help="Dataset to use: 'sample' (built-in), 'tinystories' (pretraining), 'openhermes' (instruction tuning)")
     parser.add_argument("--max-samples", type=int, default=None,
                         help="Maximum number of samples to use (useful for testing with Nemotron)")
     parser.add_argument("--max-length", type=int, default=128,
@@ -174,32 +167,6 @@ def main():
         if not args.streaming:
             stats = get_openhermes_statistics(split="train")
             logger.info(f"OpenHermes dataset statistics: {stats}")
-    
-    elif args.dataset == "nemotron":
-        logger.info(f"Using Nemotron dataset with splits: {args.nemotron_splits}")
-        logger.info("Building vocabulary from Nemotron dataset...")
-        # Always use sampling for vocab building, especially if streaming is intended
-        vocab = build_vocab_from_nemotron(
-            splits=args.nemotron_splits,
-            max_size=10000,
-            sample_size=5000
-        )
-        vocab_path = "data/vocab_nemotron.json"
-        save_vocab(vocab, vocab_path)
-        logger.info(f"Vocabulary size: {len(vocab)}")
-        
-        # Create dataset
-        logger.info(f"Creating Nemotron dataset (streaming={args.streaming})...")
-        dataset = create_nemotron_dataset(
-            vocab=vocab,
-            splits=args.nemotron_splits,
-            max_length=args.max_length,
-            max_samples=args.max_samples,
-            streaming=args.streaming
-        )
-        if not args.streaming:
-            stats = get_nemotron_statistics(args.nemotron_splits)
-            logger.info(f"Nemotron dataset statistics: {stats}")
     
     else:  # sample dataset
         logger.info("Using sample conversation dataset")
