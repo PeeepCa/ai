@@ -202,13 +202,28 @@ def decode_text(token_ids: List[int], vocab: Dict[str, int]) -> str:
 
 
 def get_device() -> torch.device:
-    """Get the best available device"""
+    """Get the best available device for training
+    
+    Priority:
+    1. CUDA (NVIDIA GPU) - Best for training
+    2. MPS (Apple Silicon) - Good for training on M-series
+    3. CPU - Fallback
+    
+    Note: Intel NPUs are optimized for inference, not training.
+    For inference with Intel NPU, use OpenVINO after training.
+    """
     if torch.cuda.is_available():
-        return torch.device("cuda")
+        device = torch.device("cuda")
+        print(f"Using CUDA GPU: {torch.cuda.get_device_name(0)}")
+        return device
     elif hasattr(torch.backends, "mps") and torch.backends.mps.is_available():
-        return torch.device("mps")
+        device = torch.device("mps")
+        print("Using Apple Silicon (MPS)")
+        return device
     else:
-        return torch.device("cpu")
+        device = torch.device("cpu")
+        print("Using CPU (Note: Intel NPU support available via OpenVINO for inference)")
+        return device
 
 
 def count_parameters(model: torch.nn.Module) -> int:
