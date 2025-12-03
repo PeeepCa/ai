@@ -32,36 +32,38 @@ This guide covers all available datasets for training your neuro-symbolic chat m
 
 **Stage 1: Pretraining with TinyStories**
 ```bash
-# Full pretraining (recommended - with conservative LR to prevent overtraining)
+# Optimized for 8GB MacBook Pro (recommended - ultra-stable LR)
 python train.py --dataset tinystories --epochs 10 --streaming \
-  --batch-size 8 --gradient-accumulation-steps 4 \
-  --lr 0.00005 --early-stopping-patience 2 --use-lr-scheduler
+  --batch-size 4 --gradient-accumulation-steps 8 \
+  --max-length 256 --lr 0.00002 \
+  --early-stopping-patience 2 --use-lr-scheduler
 
 # Without early stopping (if you want to train for exact number of epochs)
 python train.py --dataset tinystories --epochs 5 --streaming \
-  --batch-size 8 --gradient-accumulation-steps 4 --lr 0.00005
+  --batch-size 4 --gradient-accumulation-steps 8 \
+  --max-length 256 --lr 0.00002
 
 # Quick test
 python train.py --dataset tinystories --max-samples 1000 --epochs 1 \
-  --batch-size 16 --lr 0.00005
+  --batch-size 4 --max-length 256 --lr 0.00002
 ```
 
 **Stage 2: Instruction Tuning with OpenHermes**
 ```bash
-# Load pretrained model and fine-tune (recommended - with very low LR for fine-tuning)
+# Optimized for 8GB MacBook Pro (recommended - ultra-stable LR)
 python train.py --dataset openhermes --epochs 5 --streaming \
-  --batch-size 8 --gradient-accumulation-steps 4 \
-  --resume-from checkpoints/final_model.pt \
-  --lr 0.00003 --early-stopping-patience 2 --use-lr-scheduler
+  --batch-size 4 --gradient-accumulation-steps 8 \
+  --max-length 256 --resume-from checkpoints/final_model.pt \
+  --lr 0.00001 --early-stopping-patience 2 --use-lr-scheduler
 
 # Without early stopping (if you want to train for exact number of epochs)
 python train.py --dataset openhermes --epochs 3 --streaming \
-  --batch-size 8 --gradient-accumulation-steps 4 \
-  --resume-from checkpoints/final_model.pt --lr 0.00003
+  --batch-size 4 --gradient-accumulation-steps 8 \
+  --max-length 256 --resume-from checkpoints/final_model.pt --lr 0.00001
 
 # Quick test
 python train.py --dataset openhermes --max-samples 1000 --epochs 1 \
-  --batch-size 16 --resume-from checkpoints/final_model.pt --lr 0.00003
+  --batch-size 4 --max-length 256 --resume-from checkpoints/final_model.pt --lr 0.00001
 ```
 
 > **Note**: The `--resume-from` argument loads the pretrained model from Stage 1. This is the recommended approach for best results!
